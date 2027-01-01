@@ -96,15 +96,14 @@ def run_manual_check():
     if result.returncode != 0:
         print("Manual outage check failed. Inspect this workflow run's monitor logs.")
         return "⚠️ اجرای بررسی دستی با خطا مواجه شد. گزارش اجرای GitHub Actions را بررسی می‌کنم."
-    if "Manual fallback record sent." in combined:
-        return "✅ بررسی دستی کامل شد؛ چون رکورد تازه‌ای نبود، آخرین رکورد موجود در جدول برای اطلاع شما دوباره ارسال شد."
-    if "Manual empty-result notice sent." in combined:
-        return "ℹ️ بررسی دستی کامل شد؛ در جدول فعلی هیچ رکوردی برای محدودهٔ هدف پیدا نشد و همین نتیجه در پیام جداگانه ارسال شد."
-    if "No new or changed target-area outage records." in combined:
-        return "✅ بررسی دستی کامل شد؛ خاموشی جدید یا تغییریافته‌ای برای محدودهٔ هدف پیدا نشد."
-    if "Sent one Bale message containing" in combined:
-        return "✅ بررسی دستی کامل شد؛ رکورد جدید یا تغییریافته شناسایی و در پیام جداگانه ارسال شد."
-    return "✅ بررسی دستی کامل شد. نتیجه در گزارش اجرای GitHub Actions ثبت شده است."
+    if result.returncode != 0:
+        print("Manual outage check failed. Inspect this workflow run's monitor logs.")
+        return False
+    if "Manual target records sent:" in combined or "Manual empty-result notice sent." in combined:
+        print("Manual check result was sent directly to Bale.")
+        return True
+    print("Manual check completed; inspect this workflow run's monitor logs.")
+    return True
 
 
 def main():
@@ -156,10 +155,8 @@ def main():
         )
 
     if check_chats:
-        print(f"Received {len(check_chats)} authorized /check command(s).")
-        reply = run_manual_check()
-        for chat_id in check_chats:
-            send_message(token, chat_id, reply)
+        print(f"Received {len(check_chats)} authorized /check command(s); coalescing into one manual scan.")
+        run_manual_check()
 
     if new_offset is not None and new_offset != state.get("offset"):
         save_bot_state({"offset": new_offset}, sha, gh_token, state_url)
