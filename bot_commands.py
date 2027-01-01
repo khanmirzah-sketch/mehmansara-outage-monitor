@@ -86,7 +86,7 @@ def command_name(text):
 
 def run_manual_check():
     result = subprocess.run(
-        [sys.executable, "monitor.py"],
+        [sys.executable, "monitor.py", "--manual"],
         capture_output=True,
         text=True,
         timeout=240,
@@ -96,6 +96,10 @@ def run_manual_check():
     if result.returncode != 0:
         print("Manual outage check failed. Inspect this workflow run's monitor logs.")
         return "⚠️ اجرای بررسی دستی با خطا مواجه شد. گزارش اجرای GitHub Actions را بررسی می‌کنم."
+    if "Manual fallback record sent." in combined:
+        return "✅ بررسی دستی کامل شد؛ چون رکورد تازه‌ای نبود، آخرین رکورد موجود در جدول برای اطلاع شما دوباره ارسال شد."
+    if "Manual empty-result notice sent." in combined:
+        return "ℹ️ بررسی دستی کامل شد؛ در جدول فعلی هیچ رکوردی برای محدودهٔ هدف پیدا نشد و همین نتیجه در پیام جداگانه ارسال شد."
     if "No new or changed target-area outage records." in combined:
         return "✅ بررسی دستی کامل شد؛ خاموشی جدید یا تغییریافته‌ای برای محدودهٔ هدف پیدا نشد."
     if "Sent one Bale message containing" in combined:
