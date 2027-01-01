@@ -116,12 +116,16 @@ def save_state(state, sha, headers, url):
 
 def send_bale(token, chat_id, message):
     url = f"https://tapi.bale.ai/bot{token}/sendMessage"
-    response = requests.post(
-        url,
-        json={"chat_id": chat_id, "text": message, "disable_web_page_preview": True},
-        timeout=30,
-    )
-    response.raise_for_status()
+    try:
+        response = requests.post(
+            url,
+            json={"chat_id": chat_id, "text": message, "disable_web_page_preview": True},
+            timeout=30,
+        )
+    except requests.RequestException as exc:
+        raise RuntimeError(f"Bale sendMessage transport error ({type(exc).__name__}).") from None
+    if response.status_code >= 400:
+        raise RuntimeError(f"Bale sendMessage returned HTTP {response.status_code}.")
     result = response.json()
     if result.get("ok") is not True:
         raise RuntimeError(f"Bale API rejected sendMessage: {result.get('description', 'unknown error')}")
