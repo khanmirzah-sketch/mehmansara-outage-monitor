@@ -2,7 +2,7 @@ name: Mehmansara outage monitor
 
 on:
   schedule:
-    - cron: "7,37 * * * *"
+    - cron: "7 * * * *"
       timezone: "Asia/Tehran"
   workflow_dispatch:
 
