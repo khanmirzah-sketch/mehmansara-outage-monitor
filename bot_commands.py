@@ -3,7 +3,6 @@ import json
 import os
 import subprocess
 import sys
-from pathlib import Path
 
 import requests
 
@@ -53,11 +52,15 @@ def save_bot_state(state, sha, token, url):
 
 def bale_request(token, method, *, params=None, payload=None):
     url = f"{BALE_API}{token}/{method}"
-    if payload is not None:
-        response = requests.post(url, json=payload, timeout=30)
-    else:
-        response = requests.get(url, params=params, timeout=35)
-    response.raise_for_status()
+    try:
+        if payload is not None:
+            response = requests.post(url, json=payload, timeout=30)
+        else:
+            response = requests.get(url, params=params, timeout=35)
+    except requests.RequestException as exc:
+        raise RuntimeError(f"Bale API {method} transport error ({type(exc).__name__}).") from None
+    if response.status_code >= 400:
+        raise RuntimeError(f"Bale API {method} returned HTTP {response.status_code}.")
     data = response.json()
     if data.get("ok") is not True:
         # Do not include request URLs: they contain the private bot token.
@@ -164,5 +167,5 @@ if __name__ == "__main__":
         main()
     except Exception as exc:
         # Never print the Bale token or a request URL.
-        print(f"BOT COMMAND ERROR: {type(exc).__name__}: {exc}", file=sys.stderr)
+        print(f"BOT COMMAND ERROR: {type(exc).__name__}", file=sys.stderr)
         raise
