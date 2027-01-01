@@ -132,6 +132,7 @@ def send_bale(token, chat_id, message):
 
 
 def main():
+    manual_mode = "--manual" in sys.argv[1:]
     events, total = fetch_events()
     now = int(datetime.now(timezone.utc).timestamp())
     upcoming = [event for event in events if event["end"] > now]
@@ -159,6 +160,27 @@ def main():
 
     if not fresh:
         print("No new or changed target-area outage records.")
+        if manual_mode:
+            if events:
+                latest = max(events, key=lambda event: event["start"])
+                message_lines = [
+                    "🔎 گزارش بررسی دستی — آخرین رکورد موجود در جدول",
+                    "",
+                    f'📅 {latest["day"]}',
+                    f'🕘 ساعت قطع: {latest["start_text"]}',
+                    f'🕚 ساعت وصل: {latest["end_text"]}',
+                    f'📍 {latest["address"]}',
+                    "",
+                    "وضعیت: این رکورد جدید نیست؛ برای اطلاع از نتیجه بررسی دستی دوباره ارسال شده است.",
+                    f"منبع: {SOURCE_URL}",
+                ]
+            else:
+                message_lines = [
+                    "🔎 گزارش بررسی دستی — در جدول فعلی هیچ رکوردی برای محدوده هدف پیدا نشد.",
+                    f"منبع: {SOURCE_URL}",
+                ]
+            send_bale(bot_token, chat_id, "\n".join(message_lines))
+            print("Manual fallback record sent." if events else "Manual empty-result notice sent.")
         return
 
     lines = ["🔌 برنامه خاموشی برق — محدوده کوی مهمانسرا", ""]
