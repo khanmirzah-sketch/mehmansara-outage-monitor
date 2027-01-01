@@ -35,7 +35,7 @@ Only messages arriving in the configured `BALE_CHAT_ID` can trigger commands. Ot
 ## Bot commands
 
 - `/start` or `/help`: show command help.
-- `/check`: run an immediate outage scan.
+- `/check`: run an immediate outage scan. If no new or changed record is found, the bot sends the latest matching record currently present in the source table as a diagnostic sample; this resend does not change the deduplication state.
 
 The bot update offset is persisted in `state/bot_updates.json` so previously processed messages are not repeatedly handled. The existing notification deduplication state remains in `state/sent.json`.
 
