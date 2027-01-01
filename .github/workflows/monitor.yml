@@ -32,8 +32,8 @@ jobs:
 
       - name: Check outage schedule and notify Bale
         env:
-          BALE_BOT_TOKEN: \${{ secrets.BALE_BOT_TOKEN }}
-          BALE_CHAT_ID: \${{ secrets.BALE_CHAT_ID }}
-          GH_TOKEN: \${{ github.token }}
-          GITHUB_REPOSITORY: \${{ github.repository }}
+          BALE_BOT_TOKEN: ${{ secrets.BALE_BOT_TOKEN }}
+          BALE_CHAT_ID: ${{ secrets.BALE_CHAT_ID }}
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         run: python monitor.py
