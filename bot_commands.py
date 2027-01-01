@@ -95,16 +95,12 @@ def run_manual_check():
     combined = (result.stdout or "") + "\n" + (result.stderr or "")
     if result.returncode != 0:
         print("Manual outage check failed. Inspect this workflow run's monitor logs.")
-        return "⚠️ اجرای بررسی دستی با خطا مواجه شد. گزارش اجرای GitHub Actions را بررسی می‌کنم."
-    if result.returncode != 0:
-        print("Manual outage check failed. Inspect this workflow run's monitor logs.")
         return False
     if "Manual target records sent:" in combined or "Manual empty-result notice sent." in combined:
         print("Manual check result was sent directly to Bale.")
         return True
     print("Manual check completed; inspect this workflow run's monitor logs.")
     return True
-
 
 def main():
     token = os.environ.get("BALE_BOT_TOKEN", "").strip()
