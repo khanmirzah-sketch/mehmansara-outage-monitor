@@ -15,7 +15,7 @@ It does not match an address merely because it contains the word «مهمانس�
 
 ## Schedule
 
-GitHub Actions runs at minutes 07 and 37 of each hour in Asia/Tehran. GitHub-hosted runners are temporary; no always-on server is required. Scheduled runs can be delayed by GitHub during periods of high load.
+GitHub Actions runs once every hour at minute 7, using the Asia/Tehran timezone. GitHub-hosted runners are temporary; no always-on server is required. Scheduled runs can be delayed or, during periods of high load, potentially dropped by GitHub.
 
 ## Configure Bale
 
